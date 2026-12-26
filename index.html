@@ -309,6 +309,10 @@
                         Atau kalau mau lebih nyesek manis dan gombal maut di bagian akhirnya:
                     </p>
 
+                    <figure class="my-4 flex flex-col items-center gap-2">
+                        <img src="newton-gombal.jpeg" alt="Meme gombal tentang gravitasi dan Newton" class="w-full max-w-sm rounded-xl border border-gold-400/30 shadow-lg shadow-black/30" loading="lazy">
+                    </figure>
+
                     <blockquote class="pl-3.5 border-l-2 border-gold-400/70 italic text-slate-200/95">
                         "Dalam kisah cinta, perasaan sering kali tidak butuh bukti. Namun dunia selalu punya cara sendiri untuk meminta pengesahan agar sebuah cerita diakui keberadaannya. Aku ada untuk itu—hening, tak kasatmata, dan hanya diberi satu kesempatan untuk membuat segalanya tak lagi bisa dibantah. Kutitipkan sembilan di sini untuk menemani setiap langkahmu. Tapi jujur, dari semua yang pernah kuberi pengesahan, tak ada satu pun yang seindah saat aku memilih untuk jatuh cinta padamu. Dan yang kesepuluh? Itu bukan ada di sini—itu kita, yang suatu saat bakal aku sahkan seumur hidupku. Siapakah aku?"
                     </blockquote>
@@ -337,6 +341,9 @@
         </section>
 
     </main>
+
+    <!-- Lagu diputar saat jawaban benar; file lokal agar halaman tetap mandiri. -->
+    <audio id="correct-song" src="jawaban-benar.mp3" preload="auto"></audio>
 
     <!-- Application Logic & Confetti Script -->
     <script>
@@ -369,6 +376,40 @@
             const giveUpBtn = document.getElementById('give-up-btn');
             const resetBtn = document.getElementById('reset-btn');
             const revealHeading = document.getElementById('reveal-heading');
+            const correctSong = document.getElementById('correct-song');
+            let wrongSoundContext = null;
+
+            function playWrongSound() {
+                try {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    wrongSoundContext ??= new AudioContextClass();
+                    if (wrongSoundContext.state === 'suspended') wrongSoundContext.resume();
+                    const oscillator = wrongSoundContext.createOscillator();
+                    const gain = wrongSoundContext.createGain();
+                    const now = wrongSoundContext.currentTime;
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(440, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(220, now + 0.22);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+                    oscillator.connect(gain);
+                    gain.connect(wrongSoundContext.destination);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.3);
+                } catch (error) {
+                    console.warn('Bunyi jawaban salah tidak dapat diputar.', error);
+                }
+            }
+
+            function playCorrectSong() {
+                correctSong.pause();
+                correctSong.currentTime = 0;
+                correctSong.play().catch(error => {
+                    console.warn('Lagu jawaban benar tidak dapat diputar.', error);
+                });
+            }
 
             // Confetti Canvas Setup
             const canvas = document.getElementById('confetti-canvas');
@@ -473,11 +514,13 @@
 
                 if (ACCEPTED_ANSWERS.includes(userAnswer)) {
                     feedbackBox.classList.add('hidden');
+                    playCorrectSong();
                     showReveal(true);
                 } else {
                     feedbackText.textContent = 'Waduh meleset! Masa nggak peka sih? Coba pikirin lagi atau intip hint-nya 😉';
                     feedbackBox.classList.remove('hidden');
                     hintToggleBtn.classList.remove('hidden');
+                    playWrongSound();
 
                     // Playful shake effect
                     answerInput.classList.remove('shake-it');
@@ -505,6 +548,8 @@
 
             // Reset Button
             resetBtn.addEventListener('click', function () {
+                correctSong.pause();
+                correctSong.currentTime = 0;
                 answerInput.value = '';
                 feedbackBox.classList.add('hidden');
                 hintBox.classList.add('hidden');
