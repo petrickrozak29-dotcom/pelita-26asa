@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokumen Rahasia • Sebelum Dibuka</title>
+    
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#060D1A',
+                            900: '#0B1528',
+                            800: '#13223D',
+                            700: '#1C3156',
+                        },
+                        gold: {
+                            300: '#F2DC8C',
+                            400: '#E5C65C',
+                            500: '#D4AF37',
+                            600: '#B59224',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom styling for ambient glow, glassmorphism, and smooth transitions */
+        body {
+            background-color: #0B1528;
+            color: #F8FAFC;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Ambient Glowing Orbs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.45;
+            animation: floatOrb 12s ease-in-out infinite alternate;
+        }
+
+        .orb-gold-1 {
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.35) 0%, rgba(212, 175, 55, 0) 70%);
+            top: -80px;
+            right: -80px;
+        }
+
+        .orb-gold-2 {
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, rgba(212, 175, 55, 0) 70%);
+            bottom: -60px;
+            left: -80px;
+            animation-delay: -5s;
+        }
+
+        .orb-navy {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(35, 65, 118, 0.6) 0%, rgba(11, 21, 40, 0) 70%);
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulseOrb 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-20px, 25px) scale(1.08); }
+        }
+
+        @keyframes pulseOrb {
+            0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.35; }
+            100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.55; }
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        /* Gold Shimmer Text */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #F7E7A9 0%, #D4AF37 50%, #B88F1D 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Screen Transitions */
+        .screen {
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .screen-hidden {
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            pointer-events: none;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .screen-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+            position: relative;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Shake Animation for Wrong Answer */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .shake-it {
+            animation: shake 0.45s ease-in-out;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-10 relative">
+
+    <!-- Ambient Background Elements -->
+    <div class="ambient-orb orb-gold-1"></div>
+    <div class="ambient-orb orb-gold-2"></div>
+    <div class="ambient-orb orb-navy"></div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main Container -->
+    <main class="relative z-10 w-full max-w-xl mx-auto">
+
+        <!-- =========================================
+             SCREEN 1: HERO / RIDDLE PAGE
+        ========================================== -->
+        <section id="screen-riddle" class="screen screen-visible glass-card rounded-3xl p-6 sm:p-9 md:p-10">
+            
+            <!-- Header Badge -->
+            <div class="flex justify-center mb-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-300 text-[10px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-center">
+                    <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-pulse"></span>
+                    Dokumen Rahasia • Scan Sebelum Dibuka
+                </div>
+            </div>
+
+            <!-- Title -->
+            <h1 class="font-serif text-2xl sm:text-3xl md:text-4xl font-semibold text-center leading-tight mb-6 text-gold-gradient">
+                Sebuah Teka-Teki Sebelum Dibuka
+            </h1>
+
+            <!-- Decorative Divider -->
+            <div class="flex items-center justify-center gap-3 mb-7 opacity-60">
+                <div class="h-px w-12 bg-gradient-to-r from-transparent to-gold-400"></div>
+                <svg class="w-3.5 h-3.5 text-gold-400" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+                </svg>
+                <div class="h-px w-12 bg-gradient-to-l from-transparent to-gold-400"></div>
+            </div>
+
+            <!-- Poetic Riddle Box -->
+            <div class="relative rounded-2xl bg-navy-950/50 border border-white/10 p-5 sm:p-7 mb-7">
+                <svg class="w-7 h-7 text-gold-500/30 mb-2" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/>
+                </svg>
+                <p class="font-serif italic text-[15px] sm:text-base md:text-[17px] leading-relaxed text-slate-100/95 tracking-wide">
+                    Dalam kisah cinta, perasaan sering kali tidak butuh bukti. Namun dunia selalu punya cara sendiri untuk meminta pengesahan agar sebuah cerita diakui keberadaannya. Aku ada untuk itu—hening, tak kasatmata, dan hanya diberi satu kesempatan untuk membuat segalanya tak lagi bisa dibantah. Kutitipkan sembilan di sini untuk menemani perjalananmu... supaya nanti kamu nggak perlu khawatir lagi soal kepastian. Karena untuk yang kesepuluh, aku mau pakai itu buat bikin dunia tahu kalau kamu memang cuma punya aku—dan hatiku memang cuma milikmu. Siapakah aku?
+                </p>
+            </div>
+
+            <!-- Guess Input Form -->
+            <form id="riddle-form" class="space-y-4">
+                <div>
+                    <label for="answer-input" class="sr-only">Jawaban teka-teki</label>
+                    <input 
+                        type="text" 
+                        id="answer-input" 
+                        placeholder="Tulis jawabanmu di sini..."
+                        autocomplete="off"
+                        class="w-full px-5 py-4 rounded-xl bg-navy-950/70 border border-gold-500/30 text-white placeholder-slate-400 text-sm sm:text-base focus:outline-none focus:border-gold-400 focus:ring-2 focus:ring-gold-500/20 transition-all text-center"
+                    >
+                </div>
+
+                <!-- Feedback / Wrong Toast Area -->
+                <div id="feedback-box" class="hidden rounded-xl bg-rose-500/15 border border-rose-400/30 px-4 py-3 text-center text-xs sm:text-sm text-rose-100 leading-relaxed">
+                    <p id="feedback-text">Waduh meleset! Masa nggak peka sih? Coba pikirin lagi atau intip hint-nya 😉</p>
+                </div>
+
+                <!-- Hint Box (Hidden by default) -->
+                <div id="hint-box" class="hidden rounded-xl bg-gold-500/10 border border-gold-400/30 px-4 py-3 text-center text-xs sm:text-sm text-gold-200 leading-relaxed">
+                    <span class="font-semibold text-gold-300">Hint:</span> Biasanya paling dicari pas lagi ngurus surat penting, kontrak, atau berkas resmi biar statusnya <span class="italic font-semibold">"SAH"</span>. Ada 9 di dalam kotak/amplop ini!
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col gap-3 pt-1">
+                    <button 
+                        type="submit" 
+                        class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-gold-500 via-gold-400 to-gold-500 text-navy-950 font-bold text-sm sm:text-base tracking-wide shadow-lg shadow-gold-500/20 hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
+                    >
+                        Cek Jawaban
+                    </button>
+
+                    <div class="flex items-center justify-center gap-4 pt-1">
+                        <button 
+                            type="button" 
+                            id="hint-toggle-btn"
+                            class="hidden text-xs sm:text-sm text-gold-300/90 hover:text-gold-200 underline underline-offset-4 transition-colors cursor-pointer py-1 px-2"
+                        >
+                            Intip Hint
+                        </button>
+                        <button 
+                            type="button" 
+                            id="give-up-btn"
+                            class="text-xs sm:text-sm text-slate-400 hover:text-gold-300 transition-colors cursor-pointer py-1 px-2"
+                        >
+                            Nyerah? Lihat Jawaban
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- =========================================
+             SCREEN 2: PLOT TWIST / FUNNY AI REVEAL
+        ========================================== -->
+        <section id="screen-reveal" class="screen screen-hidden glass-card rounded-3xl p-6 sm:p-9 md:p-10">
+            
+            <!-- Reveal Badge -->
+            <div class="flex justify-center mb-5">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-500/20 border border-gold-400/50 text-gold-300 text-xs font-bold tracking-[0.15em] uppercase shadow-lg shadow-gold-500/10">
+                    <span>🎉</span>
+                    Jawabannya: 9 Buah Materai!
+                </div>
+            </div>
+
+            <!-- Reveal Title -->
+            <h2 id="reveal-heading" class="font-serif text-2xl sm:text-3xl font-semibold text-center text-white mb-2">
+                Plot Twist Sebelum Kamu Terharu
+            </h2>
+            <p class="text-center text-xs sm:text-sm text-slate-300 mb-6 leading-relaxed">
+                Jujur... aslinya aku sempat debat panjang sama AI biar gombalannya pas. Nih buktinya 👇
+            </p>
+
+            <!-- Behind the Scenes Chat Bubble Card -->
+            <div class="rounded-2xl bg-navy-950/80 border border-white/15 p-4 sm:p-6 mb-6 shadow-inner">
+                <!-- Mock Chat Header -->
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-gold-500 to-gold-300 flex items-center justify-center text-navy-950 font-bold text-xs">
+                            AI
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-white">Behind the Scenes Chat</p>
+                            <p class="text-[10px] text-slate-400">Edisi revisi gombal berkali-kali</p>
+                        </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md bg-white/5 text-[10px] text-gold-300 font-medium border border-gold-500/20">
+                        Draft Asli
+                    </span>
+                </div>
+
+                <!-- Chat Bubble Transcript -->
+                <div class="space-y-4 text-xs sm:text-[13.5px] leading-relaxed text-slate-200">
+                    <blockquote class="pl-3.5 border-l-2 border-gold-400/70 italic text-slate-200/95">
+                        "Dalam kisah cinta, perasaan sering kali tidak butuh bukti. Namun dunia selalu punya cara sendiri untuk meminta pengesahan agar sebuah cerita diakui keberadaannya. Aku ada untuk itu—hening, tak kasatmata, dan hanya diberi satu kesempatan untuk membuat segalanya tak lagi bisa dibantah. Kutitipkan sembilan di sini untuk menemani perjalananmu... supaya nanti kamu nggak perlu khawatir lagi soal kepastian. Karena untuk yang kesepuluh, aku mau pakai itu buat bikin dunia tahu kalau kamu memang cuma punya aku—dan hatiku memang cuma milikmu. Siapakah aku?"
+                    </blockquote>
+
+                    <p class="font-semibold text-gold-300">
+                        Atau kalau mau lebih nyesek manis dan gombal maut di bagian akhirnya:
+                    </p>
+
+                    <blockquote class="pl-3.5 border-l-2 border-gold-400/70 italic text-slate-200/95">
+                        "Dalam kisah cinta, perasaan sering kali tidak butuh bukti. Namun dunia selalu punya cara sendiri untuk meminta pengesahan agar sebuah cerita diakui keberadaannya. Aku ada untuk itu—hening, tak kasatmata, dan hanya diberi satu kesempatan untuk membuat segalanya tak lagi bisa dibantah. Kutitipkan sembilan di sini untuk menemani setiap langkahmu. Tapi jujur, dari semua yang pernah kuberi pengesahan, tak ada satu pun yang seindah saat aku memilih untuk jatuh cinta padamu. Dan yang kesepuluh? Itu bukan ada di sini—itu kita, yang suatu saat bakal aku sahkan seumur hidupku. Siapakah aku?"
+                    </blockquote>
+
+                    <p class="font-semibold text-white pt-1">
+                        Udah cukup bikin senyum-senyum sendiri belum, nih?
+                    </p>
+                </div>
+            </div>
+
+            <!-- Final Closing Message -->
+            <div class="rounded-2xl bg-gradient-to-br from-gold-500/15 to-transparent border border-gold-400/30 p-5 text-center mb-6">
+                <p class="font-serif text-base sm:text-lg text-gold-200 leading-relaxed">
+                    "Buka amplopnya sekarang! Semoga 9 materai ini bikin semua urusanmu lancar jaya... biar urusan kita juga cepat menyusul. 😉"
+                </p>
+            </div>
+
+            <!-- Reset Button -->
+            <button 
+                type="button" 
+                id="reset-btn"
+                class="w-full py-3 px-6 rounded-xl bg-white/5 border border-white/15 text-slate-200 hover:bg-white/10 hover:border-gold-400/40 hover:text-gold-200 font-medium text-xs sm:text-sm transition-all cursor-pointer"
+            >
+                Baca Ulang dari Awal
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Application Logic & Confetti Script -->
+    <script>
+        (function () {
+            // Accepted answers (case-insensitive, trimmed)
+            const ACCEPTED_ANSWERS = [
+                'materai',
+                'meterai',
+                'e-materai',
+                'ematerai',
+                'materai 10000',
+                'materai 10.000',
+                'meterai 10000',
+                'meterai 10.000',
+                '9 materai',
+                '9 meterai',
+                '9 buah materai',
+                '9 buah meterai'
+            ];
+
+            // DOM Elements
+            const screenRiddle = document.getElementById('screen-riddle');
+            const screenReveal = document.getElementById('screen-reveal');
+            const riddleForm = document.getElementById('riddle-form');
+            const answerInput = document.getElementById('answer-input');
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackText = document.getElementById('feedback-text');
+            const hintBox = document.getElementById('hint-box');
+            const hintToggleBtn = document.getElementById('hint-toggle-btn');
+            const giveUpBtn = document.getElementById('give-up-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const revealHeading = document.getElementById('reveal-heading');
+
+            // Confetti Canvas Setup
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            let confettiParticles = [];
+            let confettiAnimationId = null;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function launchConfetti() {
+                confettiParticles = [];
+                const colors = ['#D4AF37', '#F2DC8C', '#FFFFFF', '#E5C65C', '#CBD5E1'];
+                const count = window.innerWidth < 640 ? 65 : 110;
+
+                for (let i = 0; i < count; i++) {
+                    confettiParticles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height - canvas.height,
+                        size: Math.random() * 6 + 4,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        speedY: Math.random() * 3.5 + 2.2,
+                        speedX: Math.random() * 2 - 1,
+                        rotation: Math.random() * 360,
+                        rotationSpeed: Math.random() * 6 - 3,
+                        opacity: Math.random() * 0.6 + 0.4,
+                        shape: Math.random() > 0.4 ? 'rect' : 'circle'
+                    });
+                }
+
+                if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId);
+                animateConfetti();
+            }
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = 0;
+
+                confettiParticles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX + Math.sin(p.y * 0.02) * 0.6;
+                    p.rotation += p.rotationSpeed;
+
+                    if (p.y < canvas.height + 20) {
+                        active++;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rotation * Math.PI) / 180);
+                        ctx.globalAlpha = p.opacity;
+                        ctx.fillStyle = p.color;
+
+                        if (p.shape === 'rect') {
+                            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                        } else {
+                            ctx.beginPath();
+                            ctx.arc(0, 0, p.size / 2.2, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    }
+                });
+
+                if (active > 0) {
+                    confettiAnimationId = requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            // Transition to Screen 2
+            function showReveal(isCorrect) {
+                revealHeading.textContent = isCorrect 
+                    ? 'Yey Benar! Tapi Tunggu Dulu...' 
+                    : 'Plot Twist Sebelum Kamu Terharu';
+
+                screenRiddle.classList.remove('screen-visible');
+                screenRiddle.classList.add('screen-hidden');
+
+                setTimeout(() => {
+                    screenReveal.classList.remove('screen-hidden');
+                    screenReveal.classList.add('screen-visible');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    launchConfetti();
+                }, 250);
+            }
+
+            // Handle Form Submit
+            riddleForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const userAnswer = answerInput.value.trim().toLowerCase().replace(/\s+/g, ' ');
+
+                if (!userAnswer) {
+                    feedbackText.textContent = 'Isi dulu dong tebakannya, jangan dikosongin 😄';
+                    feedbackBox.classList.remove('hidden');
+                    answerInput.focus();
+                    return;
+                }
+
+                if (ACCEPTED_ANSWERS.includes(userAnswer)) {
+                    feedbackBox.classList.add('hidden');
+                    showReveal(true);
+                } else {
+                    feedbackText.textContent = 'Waduh meleset! Masa nggak peka sih? Coba pikirin lagi atau intip hint-nya 😉';
+                    feedbackBox.classList.remove('hidden');
+                    hintToggleBtn.classList.remove('hidden');
+
+                    // Playful shake effect
+                    answerInput.classList.remove('shake-it');
+                    void answerInput.offsetWidth; // trigger reflow
+                    answerInput.classList.add('shake-it');
+                }
+            });
+
+            // Toggle Hint
+            hintToggleBtn.addEventListener('click', function () {
+                const isHidden = hintBox.classList.contains('hidden');
+                if (isHidden) {
+                    hintBox.classList.remove('hidden');
+                    hintToggleBtn.textContent = 'Tutup Hint';
+                } else {
+                    hintBox.classList.add('hidden');
+                    hintToggleBtn.textContent = 'Intip Hint';
+                }
+            });
+
+            // Give Up Button
+            giveUpBtn.addEventListener('click', function () {
+                showReveal(false);
+            });
+
+            // Reset Button
+            resetBtn.addEventListener('click', function () {
+                answerInput.value = '';
+                feedbackBox.classList.add('hidden');
+                hintBox.classList.add('hidden');
+                hintToggleBtn.classList.add('hidden');
+                hintToggleBtn.textContent = 'Intip Hint';
+
+                screenReveal.classList.remove('screen-visible');
+                screenReveal.classList.add('screen-hidden');
+
+                setTimeout(() => {
+                    screenRiddle.classList.remove('screen-hidden');
+                    screenRiddle.classList.add('screen-visible');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 250);
+            });
+        })();
+    </script>
+</body>
+</html>
